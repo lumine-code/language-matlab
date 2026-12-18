@@ -9,11 +9,11 @@ describe("MATLAB upstream parser regressions", () => {
 
   afterEach(() => editor?.destroy());
 
-  async function parse(text) {
+  async function parse(text, { hasError = false } = {}) {
     editor.setText(text);
     expect(await editor.whenGrammarSettled()).toBe(true);
     const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-    expect(root.hasError).toBe(false);
+    expect(root.hasError).toBe(hasError);
     return root;
   }
 
@@ -31,6 +31,28 @@ describe("MATLAB upstream parser regressions", () => {
     const assignment = await parse("values = 1:2:3:4;\n");
     const [range] = assignment.descendantsOfType("range");
     expect(range.namedChildren.map((node) => node.text)).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("recognizes a command continued before its first argument", async () => {
+    const root = await parse("load ...\n  file.mat\n");
+    const [command] = root.descendantsOfType("command");
+    expect(command.descendantsOfType("command_name")[0].text).toBe("load");
+    expect(command.descendantsOfType("command_argument")[0].text).toBe("file.mat");
+  });
+
+  it("recognizes and highlights a dotted bodyless method name", async () => {
+    const root = await parse("classdef Shape\n methods (Abstract)\n r = pkg.Conv(o)\n end\nend\n");
+    const [signature] = root.descendantsOfType("function_signature");
+    expect(signature.childForFieldName("name").text).toBe("pkg.Conv");
+    expect(editor.scopeDescriptorForBufferPosition([2, 10]).getScopesArray()).toContain(
+      "entity.name.function.matlab",
+    );
+  });
+
+  it("marks an unclosed block comment at the end of input", async () => {
+    expect((await parse("%{\n comment\n%}")).descendantsOfType("comment").length).toBe(1);
+    const root = await parse("function f\n%{\n", { hasError: true });
+    expect(root.children.some((node) => node.type === "%}" && node.isMissing)).toBe(true);
   });
 
   it("accepts empty property validators and enumeration constructor arguments", async () => {

@@ -75,6 +75,7 @@
   [ "end" "endfunction" ]? @storage.type.function.matlab)
 
 (function_signature name: (identifier) @entity.name.function.matlab)
+(function_signature name: (property_name (identifier) @entity.name.function.matlab .))
 
 (function_call
   name: (identifier) @support.other.function.matlab)
