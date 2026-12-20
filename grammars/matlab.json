@@ -11,7 +11,7 @@
   },
   "treeSitter": {
     "parserSource": "github:acristoffers/tree-sitter-matlab#04fc94a9e317dc012e209b9370ec753e69c89834",
-    "wasmBuildTool": "tree-sitter-cli#v0.27.2",
+    "wasmBuildTool": "tree-sitter-cli#v0.27.3",
     "grammar": "matlab.wasm",
     "tagsQuery": "matlab-tags.scm",
     "highlightsQuery": "matlab-highlights.scm",
