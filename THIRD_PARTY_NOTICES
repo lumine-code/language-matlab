@@ -12,6 +12,9 @@ Resolved commit: 1bdb8cf5e73620892a199f659ceb9c06d02e4b2f
 Parser source: github:acristoffers/tree-sitter-matlab#04fc94a9e317dc012e209b9370ec753e69c89834
 Resolved commit: 04fc94a9e317dc012e209b9370ec753e69c89834
 
+Parser source: github:acristoffers/tree-sitter-matlab#057bdcc339a102c17e6fe33573e098fa46ffd49e
+Resolved commit: 057bdcc339a102c17e6fe33573e098fa46ffd49e
+
 Original file: LICENSE
 
 Copyright (c) 2023 Álan Crístoffer

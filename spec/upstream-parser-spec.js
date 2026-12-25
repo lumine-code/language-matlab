@@ -40,6 +40,29 @@ describe("MATLAB upstream parser regressions", () => {
     expect(command.descendantsOfType("command_argument")[0].text).toBe("file.mat");
   });
 
+  it("distinguishes a tab-delimited command from an expression with tab padding", async () => {
+    const root = await parse("edit\tfile.m\nnumber\t+\t1\n");
+    expect(root.namedChildren.map((node) => node.type)).toEqual(["command", "binary_operator"]);
+    const [command] = root.namedChildren;
+    expect(command.descendantsOfType("command_argument")[0].text).toBe("file.m");
+  });
+
+  it("allows a transpose of end in an index expression", async () => {
+    const root = await parse("value = x(end');\n");
+    const [transpose] = root.descendantsOfType("postfix_operator");
+    expect(transpose.childForFieldName("operand").type).toBe("end_keyword");
+  });
+
+  it("keeps a statement after a function's end inside the enclosing function", async () => {
+    const root = await parse("function outer\n  function inner\n  end value = 1;\nend\n");
+    const [outer] = root.namedChildren;
+    const [block] = outer.descendantsOfType("block");
+    expect(block.namedChildren.map((node) => node.type)).toEqual([
+      "function_definition",
+      "assignment",
+    ]);
+  });
+
   it("recognizes and highlights a dotted bodyless method name", async () => {
     const root = await parse("classdef Shape\n methods (Abstract)\n r = pkg.Conv(o)\n end\nend\n");
     const [signature] = root.descendantsOfType("function_signature");
