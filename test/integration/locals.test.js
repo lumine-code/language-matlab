@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 describe("MATLAB local queries", () => {
@@ -5,7 +7,7 @@ describe("MATLAB local queries", () => {
   let editor;
 
   beforeEach(async () => {
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
     grammar = pack.grammars.find(({ scopeName }) => scopeName === "source.matlab");
   });
 
@@ -17,7 +19,7 @@ describe("MATLAB local queries", () => {
     editor.setText(source);
     await editor.whenGrammarSettled();
     const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-    expect(root.hasError).toBe(false);
+    assert.equal(root.hasError, false);
     const groups = await editor.getGrammarQueryCaptureGroups("localsQuery");
     return groups.find((group) => group.grammar === grammar).captures;
   }
@@ -26,16 +28,19 @@ describe("MATLAB local queries", () => {
     const result = await captures(
       "function output = generated(first, second, third)\noutput = first;\nend\nfunction noArguments\nend",
     );
-    expect(
+    assert.deepEqual(
       result.filter(({ name }) => name === "definition.parameter").map(({ node }) => node.text),
-    ).toEqual(["first", "second", "third"]);
-    expect(
+      ["first", "second", "third"],
+    );
+    assert.deepEqual(
       result.filter(({ name }) => name === "definition.function").map(({ node }) => node.text),
-    ).toEqual(["generated", "noArguments"]);
-    expect(result.filter(({ name }) => name === "scope").length).toBe(2);
-    expect(
+      ["generated", "noArguments"],
+    );
+    assert.equal(result.filter(({ name }) => name === "scope").length, 2);
+    assert.deepEqual(
       result.filter(({ name }) => name === "definition.var").map(({ node }) => node.text),
-    ).toEqual(["output"]);
+      ["output"],
+    );
   });
 
   it("keeps parameter captures local inside a 3000-argument function", async () => {
@@ -48,27 +53,28 @@ describe("MATLAB local queries", () => {
     const parser = grammar.createParser(await grammar.getLanguage());
     const tree = await parser.parse(source);
     try {
-      expect(tree.rootNode.hasError).toBe(false);
+      assert.equal(tree.rootNode.hasError, false);
       const local = query.captures(tree.rootNode, {
         startPosition: { row: 1500, column: 0 },
         endPosition: { row: 1506, column: 0 },
       });
       const parameters = local.filter(({ name }) => name === "definition.parameter");
-      expect(parameters.length).toBe(6);
-      expect(
+      assert.equal(parameters.length, 6);
+      assert.equal(
         parameters.every(
           ({ node }) => node.startPosition.row >= 1500 && node.startPosition.row < 1506,
         ),
-      ).toBe(true);
-      expect(local.length).toBeLessThanOrEqual(16);
-      expect(query.didExceedMatchLimit()).toBe(false);
+        true,
+      );
+      assert.ok(local.length <= 16);
+      assert.equal(query.didExceedMatchLimit(), false);
     } finally {
       parser.close();
     }
     const result = await captures(source);
     const parameters = result.filter(({ name }) => name === "definition.parameter");
-    expect(parameters.length).toBe(size);
-    expect(parameters[0].node.text).toBe("value_0");
-    expect(parameters.at(-1).node.text).toBe("value_2999");
+    assert.equal(parameters.length, size);
+    assert.equal(parameters[0].node.text, "value_0");
+    assert.equal(parameters.at(-1).node.text, "value_2999");
   });
 });

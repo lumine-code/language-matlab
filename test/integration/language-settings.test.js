@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-matlab editing defaults", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-source");
     await lumine.packages.activatePackage("language-matlab");
     await lumine.packages.activatePackage("bracket-matcher");
@@ -18,14 +19,14 @@ describe("language-matlab editing defaults", () => {
     editor.setCursorBufferPosition([0, Infinity]);
     await editor.insertText("'");
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe("[1, 2].'");
+    assert.equal(editor.getText(), "[1, 2].'");
   });
   it("still pairs a clear opening parenthesis and honors user quote pairs", async () => {
     editor.setText("");
     await editor.whenGrammarSettled();
     await editor.insertText("(");
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe("()");
+    assert.equal(editor.getText(), "()");
     const options = { scopeSelector: ".source.matlab" };
     try {
       lumine.config.set("bracket-matcher.autocompleteCharacters", ["''"], options);
@@ -35,7 +36,7 @@ describe("language-matlab editing defaults", () => {
       editor.setCursorBufferPosition([0, 0]);
       await editor.insertText("'");
       await editor.whenGrammarSettled();
-      expect(editor.getText()).toBe("''");
+      assert.equal(editor.getText(), "''");
     } finally {
       lumine.config.unset("bracket-matcher.autocompleteCharacters", options);
       lumine.config.unset("bracket-matcher.autocompleteDisabledCharacters", options);
