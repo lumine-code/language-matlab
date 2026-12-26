@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("MATLAB upstream parser regressions", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-matlab");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.matlab"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-matlab", "source.matlab");
   });
-
-  afterEach(() => editor?.destroy());
 
   async function parse(text, { hasError = false } = {}) {
     editor.setText(text);
